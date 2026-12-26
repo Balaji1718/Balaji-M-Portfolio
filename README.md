@@ -1,147 +1,117 @@
-# Balaji M — Portfolio
+# Balaji M - Portfolio
 
-A modern, responsive personal portfolio showcasing technical projects, skills, practical experience, and certifications. Built with an editorial "Engineering Notebook" visual aesthetic, smooth animations, and a unified single-server architecture.
+A responsive personal portfolio built with React, Vite, Tailwind CSS, and
+Framer Motion. The repository contains both a single-server Express/Vite runtime
+and a Vercel serverless deployment surface.
 
-## Tech Stack
+## Runtime modes
 
-### Frontend
-- **Framework**: React 19
-- **Language**: JavaScript (ES Modules, JSX)
-- **Bundler & Dev Server**: Vite
-- **Styling**: Tailwind CSS v4, custom CSS variables, responsive design
-- **Animations**: Framer Motion
-- **Icons**: Lucide React
-- **UI Architecture**: Component-based structure with centralized data modules
+### Local development and production server
 
-### Backend
-- **Server**: Node.js & Express
-- **API**: Clean modular architecture (`routes`, `controllers`, `middleware`, `config`)
-- **Single-Server Integration**: Express serves API routes, static production assets, and Vite middleware during development on a single port (5000)
+`backend/src/server.js` is the single-server runtime:
 
----
+- In development, Express mounts Vite middleware and serves the React app.
+- In production, Express serves `frontend/dist` and API routes from the same
+  process.
+- API requests use `/api/*`.
+- The default port is `5002`, from `backend/src/config/index.js`.
 
-## Project Structure
+### Vercel serverless deployment
 
-```
-D:\Portfolio\
-├── frontend\
-│   ├── public\
-│   │   ├── favicon.svg
-│   │   ├── favicon.ico
-│   │   └── robots.txt
-│   ├── src\
-│   │   ├── assets\
-│   │   ├── components\
-│   │   │   ├── ui\
-│   │   │   │   └── button.jsx
-│   │   │   └── portfolio.jsx
-│   │   ├── data\
-│   │   │   ├── personal.js
-│   │   │   ├── projects.js
-│   │   │   ├── skills.js
-│   │   │   ├── experience.js
-│   │   │   └── certifications.js
-│   │   ├── lib\
-│   │   │   └── utils.js
-│   │   ├── App.jsx
-│   │   ├── index.css
-│   │   └── main.jsx
-│   ├── index.html
-│   ├── package.json
-│   └── vite.config.js
-│
-├── backend\
-│   ├── src\
-│   │   ├── config\
-│   │   │   └── index.js
-│   │   ├── controllers\
-│   │   │   └── healthController.js
-│   │   ├── middleware\
-│   │   │   └── errorHandler.js
-│   │   ├── routes\
-│   │   │   └── api.js
-│   │   └── server.js
-│   └── package.json
-│
-├── package.json
-├── .gitignore
-└── README.md
+The repository also contains:
+
+- `api/contact.js` - serverless contact handler.
+- `api/health.js` - serverless health handler.
+- `vercel.json` - build/output and SPA rewrite configuration.
+
+These serverless functions are separate from the Express/Vite runtime.
+
+## Repository structure
+
+```text
+.
+├── api/
+│   ├── contact.js
+│   └── health.js
+├── backend/
+│   └── src/
+│       ├── config/
+│       │   └── index.js
+│       ├── controllers/
+│       │   └── contactController.js
+│       ├── middleware/
+│       │   └── errorHandler.js
+│       ├── routes/
+│       │   └── api.js
+│       └── server.js
+├── frontend/
+│   ├── public/
+│   │   ├── resume.pdf
+│   │   └── projects/*
+│   └── src/
+│       ├── data/
+│       ├── components/
+│       └── ...
+├── vercel.json
+└── package.json
 ```
 
----
+## Getting started
 
-## Getting Started
+Prerequisites: Node.js 18+ and npm.
 
-### Prerequisites
-- Node.js (v18 or higher recommended)
-- npm
-
-### 1. Installation
-
-From the project root:
-
-```bash
-cd D:\Portfolio
+```powershell
 npm install
-```
-
-This installs dependencies for both frontend and backend using npm workspaces.
-
----
-
-## Development
-
-Start the development server with a single command:
-
-```bash
 npm run dev
 ```
 
-Then open your browser at:
-[http://localhost:5002](http://localhost:5002)
+The development server uses `http://localhost:5002`.
 
-During development:
-- Express handles API requests at `/api/*`
-- Vite middleware serves and hot-reloads (HMR) the React frontend at `/*`
-- All traffic runs through **port 5002** with no need for multiple terminals
+For a production-style local run:
 
----
-
-## Production Build & Start
-
-To build the optimized frontend and start the production Express server:
-
-```bash
-# 1. Build the frontend
+```powershell
 npm run build
-
-# 2. Start the Express server
 npm start
 ```
 
-Then open:
-[http://localhost:5002](http://localhost:5002)
+## Environment variables
 
----
+Names only:
 
-## API Endpoints
+- `RESEND_API_KEY`
+- `RECIPIENT_EMAIL`
+- `PORT`
+- `NODE_ENV`
 
-- **GET `/api/health`**
-  - Health check endpoint returning JSON status.
-  - Response:
-    ```json
-    {
-      "status": "ok"
-    }
-    ```
+No secret values are included here.
 
----
+## API endpoints
 
-## Updating Portfolio Content
+The Express runtime exposes:
 
-All personal content, project details, skills, and experience are centralized in `frontend/src/data/`:
-- `personal.js` — Name, role, contact links, about summary
-- `projects.js` — Project entries, problem statements, solutions, features, technologies, links
-- `skills.js` — Technical skills organized by category
-- `experience.js` — Roles, companies, contributions, tools
-- `certifications.js` — Certifications and achievements
+- `GET /api/health`
+- `POST /api/contact`
+
+The Vercel serverless surface also contains `api/health.js` and
+`api/contact.js`.
+
+## Portfolio content
+
+Personal content and project metadata are centralized in
+`frontend/src/data/`. Project entries contain source links and demo links.
+
+## Current Verification Status
+
+No test suite exists in the repository. No build, test, lint, contact-email,
+or live-host check is claimed as passed here.
+
+## Known limitations
+
+- `backend/src/controllers/contactController.js` inserts `name`, `email`,
+  `subject`, and `message` into an HTML email template without escaping.
+- `/api/contact` has no rate limiting.
+- Project source links and demo URLs should be verified against current live
+  hosts.
+- The FindBack project entry uses the Android repository as its source link
+  and a separate `FindBack-Official` web demo. These are distinct applications
+  and should not be presented as the same repository.
